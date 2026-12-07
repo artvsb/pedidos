@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: pedidos
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update

@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" modified="2026-12-07T15:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="arquitetura-hexagonal-pedidos" name="Arquitetura Hexagonal - pedidos">
+    <mxGraphModel dx="1422" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Título -->
+        <mxCell id="title" value="Arquitetura Hexagonal — Serviço pedidos (Java 21 + Spring Boot + PostgreSQL 16)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#1A1A1A;" vertex="1" parent="1">
+          <mxGeometry x="260" y="20" width="1080" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Regra de dependência: infrastructure → application → domain (núcleo 100% livre de Spring, JPA e HTTP)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#4D4D4D;" vertex="1" parent="1">
+          <mxGeometry x="260" y="55" width="1080" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- Cliente HTTP -->
+        <mxCell id="http_client" value="Cliente HTTP&#xa;(curl / API Consumer)&#xa;&#xa;POST /pedidos&#xa;POST /pedidos/{id}/itens" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="340" width="170" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Adapter de Entrada REST -->
+        <mxCell id="group_rest" value="infrastructure.adapters.entrada.rest (Adapter de Entrada)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontStyle=1;fontSize=12;startSize=30;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="130" width="250" height="530" as="geometry"/>
+        </mxCell>
+        <mxCell id="rest_controller" value="PedidoController&#xa;@RestController&#xa;• POST /pedidos → 201&#xa;• POST /pedidos/{id}/itens → 200" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="group_rest">
+          <mxGeometry x="20" y="55" width="210" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="rest_dtos" value="DTOs HTTP (@Valid presença/formato)&#xa;• PedidoRequest / ItemRequest&#xa;• PedidoResponse / ItemResponse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="group_rest">
+          <mxGeometry x="20" y="175" width="210" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="rest_handler" value="PedidoExceptionHandler&#xa;@RestControllerAdvice&#xa;• 400: @Valid / JSON malformado&#xa;• 404: PedidoNaoEncontradoException&#xa;• 409: IllegalStateException (fechado)&#xa;• 422: ItemInvalido / PedidoSemItens" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="group_rest">
+          <mxGeometry x="20" y="290" width="210" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra_config" value="infrastructure.config&#xa;• CasosDeUsoConfig (@Configuration)&#xa;• PedidosApplication (@SpringBootApplication)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=11;" vertex="1" parent="group_rest">
+          <mxGeometry x="20" y="435" width="210" height="75" as="geometry"/>
+        </mxCell>
+
+        <!-- NÚCLEO (Application + Domain) -->
+        <mxCell id="group_core" value="NÚCLEO HEXAGONAL (application + domain) — Zero Spring / Zero JPA / Zero HTTP" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontStyle=1;fontSize=13;startSize=32;rounded=1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="530" y="110" width="530" height="580" as="geometry"/>
+        </mxCell>
+
+        <!-- Application -->
+        <mxCell id="group_app" value="br.com.pedidos.application (Casos de Uso &amp; Ports)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontStyle=1;fontSize=12;startSize=28;rounded=1;" vertex="1" parent="group_core">
+          <mxGeometry x="20" y="50" width="490" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="port_in_criar" value="«Port de Entrada»&#xa;CriarPedido&#xa;executar(clienteId, itens)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D79B00;fontSize=11;fontStyle=1;" vertex="1" parent="group_app">
+          <mxGeometry x="15" y="45" width="145" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="port_in_add" value="«Port de Entrada»&#xa;AdicionarItem&#xa;executar(pedidoId, item)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D79B00;fontSize=11;fontStyle=1;" vertex="1" parent="group_app">
+          <mxGeometry x="15" y="130" width="145" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc_criar" value="CriarPedidoService&#xa;• recusa lista vazia&#xa;• cria Pedido.novo + itens&#xa;• salva via Pedidos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="group_app">
+          <mxGeometry x="180" y="45" width="150" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc_add" value="AdicionarItemService&#xa;• busca via Pedidos&#xa;• pedido.adicionarItem&#xa;• salva via Pedidos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="group_app">
+          <mxGeometry x="180" y="130" width="150" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="port_out_pedidos" value="«Port de Saída»&#xa;Pedidos (interface)&#xa;• salvar(Pedido)&#xa;• buscarPorId(UUID)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontStyle=1;" vertex="1" parent="group_app">
+          <mxGeometry x="350" y="75" width="125" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="app_exceptions" value="Exceções: PedidoSemItensException | PedidoNaoEncontradoException" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D79B00;fontSize=10;" vertex="1" parent="group_app">
+          <mxGeometry x="15" y="215" width="460" height="32" as="geometry"/>
+        </mxCell>
+
+        <!-- Domain -->
+        <mxCell id="group_domain" value="br.com.pedidos.domain (Modelo Puro — apenas java.*)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontStyle=1;fontSize=12;startSize=28;rounded=1;" vertex="1" parent="group_core">
+          <mxGeometry x="20" y="330" width="490" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="dom_pedido" value="Pedido (record imutável)&#xa;• id (UUID), clienteId, itens, status&#xa;• Pedido.novo(clienteId)&#xa;• adicionarItem(ItemPedido)&#xa;• pagar() / cancelar()&#xa;• total() derivado (BigDecimal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="group_domain">
+          <mxGeometry x="15" y="45" width="230" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="dom_item" value="ItemPedido (record imutável)&#xa;• produtoId, quantidade (&gt; 0)&#xa;• precoUnitario (BigDecimal &gt; 0)&#xa;• subtotal()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="group_domain">
+          <mxGeometry x="265" y="45" width="210" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="dom_status" value="StatusPedido (enum)&#xa;ABERTO | PAGO | CANCELADO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;" vertex="1" parent="group_domain">
+          <mxGeometry x="265" y="135" width="210" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="dom_exc" value="Exceção de domínio: ItemInvalidoException" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=10;" vertex="1" parent="group_domain">
+          <mxGeometry x="15" y="185" width="460" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Adapter de Saída JPA -->
+        <mxCell id="group_jpa" value="infrastructure.adapters.saida.persistencia (Adapter de Saída)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontStyle=1;fontSize=12;startSize=30;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="130" width="260" height="530" as="geometry"/>
+        </mxCell>
+        <mxCell id="jpa_adapter" value="PedidosJpaAdapter&#xa;@Component | @Transactional&#xa;• implementa Pedidos&#xa;• salvar(Pedido) / buscarPorId(UUID)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="group_jpa">
+          <mxGeometry x="20" y="55" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="jpa_mapper" value="PedidoJpaMapper&#xa;(mapper manual Domain ↔ JPA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="group_jpa">
+          <mxGeometry x="20" y="170" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="jpa_repo" value="PedidoSpringDataRepository&#xa;extends JpaRepository&lt;PedidoJpaEntity, UUID&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="group_jpa">
+          <mxGeometry x="20" y="255" width="220" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="jpa_entities" value="Entidades JPA (open-in-view: false)&#xa;• PedidoJpaEntity → tabela pedido&#xa;  (UUID do domínio, sem coluna total)&#xa;• ItemJpaEntity → tabela item_pedido&#xa;  (sku, quantidade, preco_unitario)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="group_jpa">
+          <mxGeometry x="20" y="345" width="220" height="115" as="geometry"/>
+        </mxCell>
+
+        <!-- PostgreSQL -->
+        <mxCell id="postgres_db" value="PostgreSQL 16&#xa;(infra/docker-compose.yml)&#xa;&#xa;DB/User: pedidos&#xa;Porta: ${POSTGRES_PORT}:5432&#xa;Volume: pedidos_pgdata" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="300" width="175" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- Testes -->
+        <mxCell id="tests_box" value="Estratégia de Testes&#xa;• Unitários (*Test, ./mvnw test sem banco): ItemPedidoTest (7), PedidoTest (9), CriarPedidoServiceTest (5), AdicionarItemServiceTest (4)&#xa;• Integração (*IT, ./mvnw test -Dtest='*IT' contra Postgres): PedidosApplicationIT (1), PedidosJpaAdapterIT (2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="720" width="1120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Conexões / Setas -->
+        <mxCell id="e_http_ctrl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="http_client" target="rest_controller">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ctrl_criar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6C8EBF;" edge="1" parent="1" source="rest_controller" target="port_in_criar">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ctrl_add" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6C8EBF;" edge="1" parent="1" source="rest_controller" target="port_in_add">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_criar_impl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#D79B00;" edge="1" parent="group_app" source="uc_criar" target="port_in_criar">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_add_impl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#D79B00;" edge="1" parent="group_app" source="uc_add" target="port_in_add">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_uc1_portout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#B85450;" edge="1" parent="group_app" source="uc_criar" target="port_out_pedidos">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_uc2_portout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#B85450;" edge="1" parent="group_app" source="uc_add" target="port_out_pedidos">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_app_domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#82B366;" edge="1" parent="group_core" source="group_app" target="group_domain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_jpa_portout" value="implementa (DIP)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=2;strokeColor=#B85450;fontSize=10;" edge="1" parent="1" source="jpa_adapter" target="port_out_pedidos">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_jpa_pg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#9673A6;" edge="1" parent="1" source="jpa_entities" target="postgres_db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
